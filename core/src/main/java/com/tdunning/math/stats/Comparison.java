@@ -207,7 +207,7 @@ public class Comparison {
         }
 
         while (x2 <= d2.getMax()) {
-            diff = maxDiff(d2, d2, diff, x2);
+            diff = maxDiff(d1, d2, diff, x2);
             x2 = nextValue(d2, ix2, x2);
         }
 
