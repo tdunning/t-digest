@@ -241,6 +241,28 @@ public class ComparisonTest {
         System.out.printf("%.5f %.5f\n", mean, Math.sqrt(s2 / 10));
     }
 
+    /**
+     * All samples in the first digest are at 0 and all samples in the second digest are above that so the
+     * maximum difference between the two distributions is found only beyond the maximum of the first digest.
+     */
+    @Test
+    public void ksDoesNotDependOnArgumentOrder() {
+        checkKsBeyondMax(new MergingDigest(100), new MergingDigest(100));
+        checkKsBeyondMax(new AVLTreeDigest(100), new AVLTreeDigest(100));
+    }
+
+    private void checkKsBeyondMax(TDigest d1, TDigest d2) {
+        int n = 1000;
+        for (int i = 0; i < n; i++) {
+            d1.add(0);
+            d2.add(i + 1);
+        }
+        // at x = 1, the cdf of d1 is 1 and the cdf of d2 is 0.5 / n
+        double expected = (1 - 0.5 / n) * Math.sqrt(n / 2.0);
+        assertEquals(expected, Comparison.ks(d1, d2), 1e-6);
+        assertEquals(expected, Comparison.ks(d2, d1), 1e-6);
+    }
+
     @Test
     public void compareLogHistograms() {
         Random r = new Random();
